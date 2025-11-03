@@ -1,18 +1,319 @@
-# Build and Release Folders
-bin-debug/
-bin-release/
-[Oo]bj/
-[Bb]in/
 
-# Other files and folders
-.settings/
+<!doctype html>
 
-# Executables
-*.swf
-*.air
-*.ipa
-*.apk
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Likhon Practicals — Order</title>
+  <style>
+    :root{
+      --primary:#1e88e5; --accent:#ff7a59; --accent2:#ffd166; --bg:#fffdf8; --card:#ffffff; --muted:#5b616b;
+    }
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans',Arial;margin:0;background:linear-gradient(180deg,var(--bg),#f0f8ff);color:#0f172a}
+    .wrap{max-width:920px;margin:28px auto;padding:20px}
+    .card{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 8px 28px rgba(16,24,40,.08)}
+    header{display:flex;gap:16px;align-items:center}
+    .logo{width:76px;height:76px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px}
+    h1{margin:0;font-size:22px;color:var(--primary)}
+    p.lead{margin:6px 0 0;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:16px;margin-top:16px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}}
+    label{display:block;margin-top:10px;color:var(--muted);font-size:13px}
+    select,input,textarea{width:100%;padding:10px;border:1px solid #e9f1ff;border-radius:8px;margin-top:6px;font-size:14px}
+    .product-list{border:1px dashed #e6f0ff;padding:10px;border-radius:8px;background:linear-gradient(180deg,#ffffff,#fcfdff)}
+    .product{display:flex;justify-content:space-between;padding:8px 6px;border-bottom:1px solid #f2f6fb}
+    .product:last-child{border-bottom:0}
+    .price{font-weight:700;color:#0f172a}
+    .btn{display:inline-block;padding:12px 14px;border-radius:10px;background:var(--primary);color:#fff;border:0;font-weight:700;cursor:pointer}
+    .secondary{background:#fff;border:1px solid #e6eef9;color:var(--primary)}
+    .note{font-size:13px;color:var(--muted);margin-top:8px}
+    .summary{background:linear-gradient(180deg,#fff,#fbfeff);padding:12px;border-radius:10px;border:1px solid #e9f6ff}
+    .total{font-size:18px;font-weight:800;color:var(--primary)}
+    footer{margin-top:12px;font-size:13px;color:var(--muted)}
+    .small{font-size:13px;color:var(--muted)}
+    .pay-info{background:#fff6f0;padding:10px;border-radius:8px;border:1px solid #ffe8da}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <header>
+        <div class="logo">L</div>
+        <div>
+          <h1>লিখন — Practical Notebooks</h1>
+          <p class="lead">Likhon Practicals – Trusted by Thousands of Students</p>
+        </div>
+      </header><div class="grid">
+    <!-- Left: Form -->
+    <div>
+      <form id="orderForm" onsubmit="return handleSubmit(event)">
+        <label>Level (HSC / SSC)</label>
+        <select id="level" required onchange="renderSubjects()">
+          <option value="">Select Level</option>
+          <option value="HSC">HSC</option>
+          <option value="SSC">SSC</option>
+        </select>
 
-# Project files, i.e. `.project`, `.actionScriptProperties` and `.flexProperties`
-# should NOT be excluded as they contain compiler settings and other important
-# information for Eclipse / Flash Builder.
+        <label>Syllabus Type</label>
+        <select id="syllabusType" required onchange="toggleCustom()">
+          <option value="Board">Board Syllabus</option>
+          <option value="Custom">Custom Syllabus (Upload photos)</option>
+        </select>
+
+        <label>Group</label>
+        <select id="group" required onchange="renderSubjects()">
+          <option value="">Select Group</option>
+          <option value="Science">Science</option>
+          <option value="Commerce">Commerce</option>
+          <option value="Arts">Arts</option>
+        </select>
+
+        <div id="subjectBox">
+          <label>Subject</label>
+          <div class="product-list" id="subjectList">
+            <div class="small">Choose level & group to see subjects.</div>
+          </div>
+        </div>
+
+        <div id="customUpload" style="display:none">
+          <label>Upload custom syllabus photos (max 15)</label>
+          <input type="file" id="customFiles" multiple accept="image/*" />
+          <div class="note">After Submit, WhatsApp will open — attach selected images in WhatsApp before sending.</div>
+        </div>
+
+        <label>Full Name</label>
+        <input id="custName" type="text" placeholder="Customer full name" required />
+
+        <label>Phone Number</label>
+        <input id="custPhone" type="tel" placeholder="01XXXXXXXXX" required />
+
+        <label>Full Address</label>
+        <textarea id="custAddress" rows="3" placeholder="Full delivery address (house, area, city)" required></textarea>
+
+        <label>Payment Method</label>
+        <select id="payment">
+          <option value="COD">Cash on Delivery (COD)</option>
+          <option value="Advance">Advance (Bkash / Nagad)</option>
+        </select>
+
+        <div class="note">Bkash / Nagad: 01836006685</div>
+
+        <label>Delivery Option</label>
+        <select id="deliveryOpt">
+          <option value="COD">Cash on Delivery</option>
+          <option value="Advance">Advance Payment</option>
+        </select>
+
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+          <button class="btn" type="submit">Submit Order — Open WhatsApp</button>
+          <button type="button" class="secondary btn" onclick="resetForm()">Reset</button>
+        </div>
+
+        <div id="status" class="note" style="display:none"></div>
+      </form>
+    </div>
+
+    <!-- Right: Summary & Products -->
+    <aside>
+      <div class="summary">
+        <h3 style="margin:0 0 8px">Products</h3>
+        <div id="productsArea">
+          <!-- dynamic product list will be rendered here -->
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+          <div class="small">Delivery:</div>
+          <div class="small">Inside Dhaka — 60 BDT · Outside Dhaka — 120 BDT</div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="total" id="cartTotal">Total: 0 BDT</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px" class="pay-info">
+        <div style="font-weight:700">Payment / Contact</div>
+        <div class="small">Bkash: 01836006685</div>
+        <div class="small">Nagad: 01836006685</div>
+        <div class="small">WhatsApp orders will go to: +8801836006685</div>
+        <div class="note">Please attach photos in WhatsApp if you used Custom Syllabus option.</div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <div class="small">Domain suggested: <strong>likhonpracticals.github.io</strong></div>
+    <div class="small">To publish: save this file as <code>index.html</code> and push to a GitHub repo named <code>likhonpracticals.github.io</code>. Ask me for git commands or a ZIP.</div>
+  </footer>
+</div>
+
+  </div>  <script>
+    // Data (from user)
+    const waNumber = '8801836006685';
+
+    const catalog = {
+      HSC: {
+        Science: [
+          {name:'Physics 1st paper', price:350},
+          {name:'Physics 2nd paper', price:350},
+          {name:'Chemistry 1st paper', price:350},
+          {name:'Chemistry 2nd paper', price:350},
+          {name:'Biology 1st paper', price:400},
+          {name:'Biology 2nd paper', price:400},
+          {name:'Higher Math 1st paper', price:350},
+          {name:'Higher Math 2nd paper', price:350},
+          {name:'ICT 1st paper', price:350}
+        ],
+        Others: [
+          {name:'Agriculture 1st paper', price:350},
+          {name:'Agriculture 2nd paper', price:350},
+          {name:'Home Science 1st paper', price:400},
+          {name:'Home Science 2nd paper', price:400},
+          {name:'Geography 1st paper', price:400},
+          {name:'Geography 2nd paper', price:400},
+          {name:'ICT', price:350}
+        ]
+      },
+      SSC: {
+        Science: [
+          {name:'Physics', price:300},
+          {name:'Chemistry', price:300},
+          {name:'Higher Math', price:300},
+          {name:'Biology', price:400},
+          {name:'ICT', price:300}
+        ],
+        Others: [
+          {name:'Agriculture', price:300},
+          {name:'ICT', price:300},
+          {name:'Home Science', price:300}
+        ]
+      }
+    };
+
+    // render products panel
+    function renderProductsArea(){
+      const el = document.getElementById('productsArea');
+      el.innerHTML='';
+      for(const level in catalog){
+        const lvlDiv = document.createElement('div');
+        lvlDiv.innerHTML = `<div style="font-weight:700;margin-top:8px">${level}</div>`;
+        ['Science','Others'].forEach(g=>{
+          const arr = catalog[level][g];
+          if(!arr) return;
+          const wrap = document.createElement('div');
+          wrap.style.marginTop='6px';
+          arr.forEach(p=>{
+            const row = document.createElement('div'); row.className='product';
+            row.innerHTML = `<div>${p.name}</div><div class="price">${p.price} BDT</div>`;
+            wrap.appendChild(row);
+          });
+          lvlDiv.appendChild(wrap);
+        });
+        el.appendChild(lvlDiv);
+      }
+    }
+
+    renderProductsArea();
+
+    // render subject selector area based on chosen level & group
+    function renderSubjects(){
+      const level = document.getElementById('level').value;
+      const group = document.getElementById('group').value;
+      const subjectList = document.getElementById('subjectList');
+      subjectList.innerHTML='';
+      if(!level || !group) { subjectList.innerHTML='<div class="small">Choose level & group to see subjects.</div>'; updateTotal(); return; }
+
+      let arr = [];
+      if(level==='HSC'){
+        if(group==='Science') arr = catalog.HSC.Science;
+        else arr = catalog.HSC.Others;
+      } else if(level==='SSC'){
+        if(group==='Science') arr = catalog.SSC.Science;
+        else arr = catalog.SSC.Others;
+      }
+
+      arr.forEach((p, idx)=>{
+        const div = document.createElement('div'); div.className='product';
+        const left = document.createElement('div');
+        const chk = document.createElement('input'); chk.type='checkbox'; chk.dataset.name=p.name; chk.dataset.price=p.price; chk.id=`p_${level}_${group}_${idx}`;
+        chk.onchange = updateTotal;
+        left.appendChild(chk);
+        const lbl = document.createElement('label'); lbl.htmlFor = chk.id; lbl.style.marginLeft='8px'; lbl.textContent = p.name;
+        left.appendChild(lbl);
+        const right = document.createElement('div'); right.className='price'; right.textContent = p.price + ' BDT';
+        div.appendChild(left); div.appendChild(right);
+        subjectList.appendChild(div);
+      });
+
+      // add note
+      const note = document.createElement('div'); note.className='note'; note.textContent = 'Select one or multiple subjects. Total will update.';
+      subjectList.appendChild(note);
+
+      updateTotal();
+    }
+
+    function updateTotal(){
+      const checks = document.querySelectorAll('#subjectList input[type=checkbox]');
+      let total = 0;
+      checks.forEach(c=>{ if(c.checked) total += parseInt(c.dataset.price || 0); });
+      document.getElementById('cartTotal').textContent = 'Total: ' + total + ' BDT';
+    }
+
+    function toggleCustom(){
+      const val = document.getElementById('syllabusType').value;
+      document.getElementById('customUpload').style.display = val==='Custom' ? 'block' : 'none';
+    }
+
+    function resetForm(){ document.getElementById('orderForm').reset(); document.getElementById('subjectList').innerHTML='<div class="small">Choose level & group to see subjects.</div>'; document.getElementById('cartTotal').textContent='Total: 0 BDT'; }
+
+    function handleSubmit(e){
+      e.preventDefault();
+      const level = document.getElementById('level').value;
+      const syllabusType = document.getElementById('syllabusType').value;
+      const group = document.getElementById('group').value;
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      const payment = document.getElementById('payment').value;
+      const delivery = document.getElementById('deliveryOpt').value;
+      const files = document.getElementById('customFiles').files;
+
+      if(!level || !group || !name || !phone || !address){ alert('অনুগ্রহ করে সব প্রয়োজনীয় তথ্য পূরণ করুন।'); return false; }
+
+      // gather selected subjects
+      const selected = [];
+      const checks = document.querySelectorAll('#subjectList input[type=checkbox]');
+      checks.forEach(c=>{ if(c.checked) selected.push({name:c.dataset.name, price:c.dataset.price}); });
+
+      if(syllabusType !== 'Custom' && selected.length===0){ alert('অনুগ্রহ করে অন্তত একটি বিষয় নির্বাচন করুন।'); return false; }
+      if(syllabusType==='Custom' && files.length>15){ alert('Max 15 photos allowed'); return false; }
+
+      // build message
+      let msg = `Likhon Practicals - New Order%0A`;
+      msg += `Level: ${encodeURIComponent(level)}%0A`;
+      msg += `Syllabus: ${encodeURIComponent(syllabusType)}%0A`;
+      msg += `Group: ${encodeURIComponent(group)}%0A`;
+      if(syllabusType==='Custom'){
+        msg += `Subject: Custom syllabus - ${files.length} photo(s) to attach%0A`;
+      } else {
+        selected.forEach(s=>{ msg += `${encodeURIComponent(s.name)} - ${encodeURIComponent(s.price)} BDT%0A`; });
+      }
+
+      const totalText = document.getElementById('cartTotal').textContent;
+      msg += `Total: ${encodeURIComponent(totalText)}%0A`;
+      msg += `Customer: ${encodeURIComponent(name)}%0A`;
+      msg += `Phone: ${encodeURIComponent(phone)}%0A`;
+      msg += `Address: ${encodeURIComponent(address)}%0A`;
+      msg += `Payment Method: ${encodeURIComponent(payment)}%0A`;
+      msg += `Delivery Option: ${encodeURIComponent(delivery)}%0A`;
+      msg += `%0A-- যদি আপনি কাস্টম ফটো আপলোড করে থাকেন, অনুগ্রহ করে WhatsApp-এ সেই ছবি গুলো attach করে তারপর send দিন --`;
+
+      const waLink = `https://wa.me/${waNumber}?text=${msg}`;
+      window.open(waLink, '_blank');
+
+      const status = document.getElementById('status'); status.style.display='block'; status.textContent='WhatsApp opened. Attach photos (if any) and press send to complete the order.';
+      return false;
+    }
+  </script></body>
+</html>
